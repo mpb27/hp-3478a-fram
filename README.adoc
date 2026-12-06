@@ -1,16 +1,17 @@
 = hp-3478a-fram
+mpb27
+:doctype: book
+:toc: macro
 
 Yet another HP 3478A calibration RAM replacement using FRAM.
 
-[WARNING]
-====
-[.big]#*UNTESTED*#
+*Status:* Tested on HP 3478A - works.  Have not checked waveforms, yet.
 
-The schematic, layout, and BOM are complete, but the PCB has not been verified to work.
+Used 33kΩ resistors and 0.47μF capacitors on the build because they were
+on hand.  For exact part numbers see <<Build Rev 1>> but other values will
+very likely work too (it's just a decoupling capacitor and a weak pull-up resistor).
 
-*Status:* Awaiting PCB delivery and sourcing of parts.
-====
-
+toc::[]
 
 == Main changes
 
@@ -52,6 +53,8 @@ image::README.assets/image-20260909163049997.png[]
 === BOM (Rev1)
 
 [cols="1,2,1,2,4,3,3,3",options="header"]
+[%autowidth]
+[.small]
 |===
 | # | Reference | Qty | Value | Description | Manufacturer | MPN | Alternate PN
 
@@ -118,3 +121,30 @@ image::README.assets/image-20260909163049997.png[]
 | APX803L20-41SA
 | MIC803-40D3VM3
 |===
+
+
+
+== Build Rev 1
+
+Actual components used in the first build that has been tested.
+
+:fn-pro: footnote:[Requires a Pro subscription.]
+
+[%header,format=dsv]
+[%autowidth]
+[.small]
+|===
+#  :Reference         :Manufacturer     :MPN                :Description                                :LCSC Part No.
+1  :C1,C2             :Samsung          :CL10B474KA8NNNC    :CAP CER 0.47UF 25V X7R 0603                :C1623
+2  :J1,J2             :XFCN             :PZ254VS-11-11P-B01 :CONN HEADER SMD 11POS 2.54MM               :C41432929
+3  :R1,R2,R3,R4,R5,R6 :UNI-ROYAL        :0603WAF3302T5E     :RES 33K OHM 1% 1/10W 0603                  :C4216
+4  :SW1               :XUNPU            :DSHP-02-TS-GER     :SWITCH SLIDE DIP SPST 25MA 24V             :C7503421
+5  :U1                :Ramtron          :FM16W08-SG         :IC FRAM 64KBIT PARALLEL 28-SOIC            :C2952332 ^[2]^
+6  :U2,U3,U4,U5,U6    :Texas Instruments:SN74LVC1G58DBVR    :IC MF/CFG 1-CIR 3-IN SOT-23-6              :C2877637
+7  :U7                :Diodes Inc       :APX803L20-42SA-7   :IC SUPERVISOR OPEN-DRAIN 4.2V 200MS SOT-23 :C143834
+8  :P1,P2 ^[1]^       :XKB Connection   :X6511FV-11-C85D32  :CONN RCPT 11POS 0.1 GOLD PCB               :C2883728
+|===
+
+^[1]^ _Used on HP 3478A main board in place of an IC socket._ +
+^[2]^ _Purchased on AliExpress._
+
