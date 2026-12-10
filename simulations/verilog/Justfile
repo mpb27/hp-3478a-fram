@@ -1,0 +1,8 @@
+[working-directory: 'sim_results']
+simulate: _ensure_dir
+    iverilog -g2023 -o top_tb.vvp ../top_tb.v ../fm16w08.v ../intel8039.v
+    vvp top_tb.vvp
+    gtkwave top_tb.vcd ../top_tb.gtkw
+
+@_ensure_dir:
+    mkdir -p sim_results
