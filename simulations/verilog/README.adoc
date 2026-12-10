@@ -1,0 +1,29 @@
+= HP 3478A FRAM Adapter – Verilog Simulation
+
+Behavioral Verilog testbench verifying the HP 3478A calibration RAM-to-FM16W08 FRAM adapter logic against an Intel 8039 (MCS-48) bus-functional model.
+
+== Files
+
+* `top_tb.v` -- Top-level testbench modeling:
+** 8039 XTAL clock (`XTAL_FREQ_MHZ`, default `11.0` MHz)
+** HP 3478A board address latch (`A7_A0`), `HP_CE1b` flip-flop, and `CAL_EN` write-protect gating (`HP_RW`)
+** FRAM adapter `74LVC1G58` combinational logic (`FRAM_CEb`, `FRAM_WEb`, `FRAM_OEb`)
+** `intel8039_memory_read` and `intel8039_memory_write` tasks (with `CPU_INSTR` ASCII status for GTKWave)
+** 3-stage test sequence:
+*** preloaded reads,
+*** `CAL_EN = 1` write/readback, and
+*** `CAL_EN = 0` write-protection check
+* `intel8039.v` -- Bus-functional Intel 8039 CPU model implementing 2-cycle `MOVX` read/write bus timing (`instruction_fetch`, `data_read_cycle`, `data_write_cycle`, `movx_read`, `movx_write`) at 15 XTAL cycles per machine cycle.
+* `fm16w08.v` -- Behavioral FM16W08 FRAM model with AC timing checks.
+
+== Running the Simulation
+
+With OSS CAD Suite / Icarus Verilog in your environment:
+
+[source,sh]
+----
+iverilog -Wall -o top.vvp top_tb.v intel8039.v fm16w08.v
+vvp top.vvp
+----
+
+To inspect waveforms, open `top_tb.vcd` in GTKWave and set `CPU_INSTR` to *Data Format -> ASCII*.
