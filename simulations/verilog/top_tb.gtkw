@@ -1,13 +1,13 @@
 [*]
 [*] GTKWave Analyzer v4.0.0-prealpha (e40ba79) (w)1999-2022 BSI
-[*] Thu Dec 10 05:46:31 2026
+[*] Thu Dec 10 07:37:27 2026
 [*]
 [dumpfile] "C:\Projects\?personal\hp-3478a-fram\simulations\verilog\sim_results\top_tb.vcd"
 [savefile] "C:\Projects\?personal\hp-3478a-fram\simulations\verilog\top_tb.gtkw"
-[timestart] 7383000
+[timestart] 0
 [size] 2560 1355
-[pos] -53 -50
-*-18.634029 9689000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[pos] -27 -24
+*-20.646875 3677000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 [markername] AA
 [markername] BB
 [markername] CC
@@ -41,7 +41,7 @@
 [sst_vpaned_height] 413
 @28
 top_tb.xtal
-@821
+@820
 top_tb.CPU_INSTR[175:0]
 @800200
 -8039 CPU
@@ -51,7 +51,10 @@ top_tb.CPU_ALE
 top_tb.CPU_BUS[7:0]
 @28
 top_tb.CPU_P23
+@29
+[color] 3
 top_tb.CPU_PSENb
+@28
 top_tb.CPU_RDb
 top_tb.CPU_WRb
 @1000200
