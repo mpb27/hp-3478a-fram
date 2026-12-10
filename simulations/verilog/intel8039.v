@@ -80,6 +80,29 @@ module intel8039 (
     end
   endtask
 
+  // Cycle 2 of MOVX @Ri, A: external data memory write (WR# cycle).
+  task data_write_cycle;
+    input [7:0] addr;
+    input [7:0] data;
+    begin
+      ALE     <= 1'b1;
+      wait_half_xtals(3);            // 1.5 XTAL: drive RAM addr (t_AL = 2.0 XTAL before ALE falls)
+      bus_drv <= addr;
+      wait_half_xtals(4);            // 3.5 XTAL: ALE falls (t_LL = 3.5 XTAL)
+      ALE     <= 1'b0;
+      wait_half_xtals(2);            // 4.5 XTAL: float BUS (t_LA = 1.0 XTAL)
+      bus_drv <= 8'hZZ;
+      wait_half_xtals(4);            // 6.5 XTAL: WR# asserts low (t_AFC = 2.0 XTAL)
+      WRb     <= 1'b0;
+      wait_half_xtals(2);            // 7.5 XTAL: drive write data (t_DW = 6.5 XTAL before WR# rises)
+      bus_drv <= data;
+      wait_half_xtals(13);           // 14.0 XTAL: WR# deasserts high (t_CC1 = 7.5 XTAL)
+      WRb     <= 1'b1;
+      wait_half_xtals(2);            // 15.0 XTAL: hold data for t_WD = 1.0 XTAL, then release BUS (t_CA1 = 1.0 XTAL)
+      bus_drv <= 8'hZZ;
+    end
+  endtask
+
   // Complete 2-cycle MOVX A, @Ri external data memory read.
   task movx_read;
     input  [11:0] pc;
@@ -92,6 +115,21 @@ module intel8039 (
       wait_half_xtals(2);            // Allow P2[11:8] to settle before Cycle 1 ALE
       instruction_fetch(pc, p2_out);
       data_read_cycle(addr, data);
+    end
+  endtask
+
+  // Complete 2-cycle MOVX @Ri, A external data memory write.
+  task movx_write;
+    input [11:0] pc;
+    input  [7:0] addr;
+    input  [3:0] p2_out;
+    input  [7:0] data;
+    begin
+      @(posedge xtal);
+      P2[3:0] <= pc[11:8];
+      wait_half_xtals(2);            // Allow P2[11:8] to settle before Cycle 1 ALE
+      instruction_fetch(pc, p2_out);
+      data_write_cycle(addr, data);
     end
   endtask
 

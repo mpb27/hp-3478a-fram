@@ -1,1 +1,4 @@
-oss-cad-suite
+oss-cad-suite/
+sim_results/
+*.vcd
+*.vvp

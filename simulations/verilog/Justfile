@@ -6,3 +6,9 @@ simulate: _ensure_dir
 
 @_ensure_dir:
     mkdir -p sim_results
+
+clean:
+    rm -rf sim_results/*
+    rm *.vvp
+    rm *.vcd
+    

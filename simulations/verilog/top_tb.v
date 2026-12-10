@@ -21,6 +21,7 @@ module top_tb;
   reg  [7:0] A7_A0;
 
   // Glue / FRAM control signals
+  reg        CAL_EN;
   reg        HP_CE1b;
   wire       HP_OD;
   wire       HP_RW;
@@ -56,8 +57,7 @@ module top_tb;
 
   // Combinational logic on 3478A board.
   assign      HP_OD    = CPU_RDb;   // ... direct wiring to OD pin of SRAM ...
-  assign #20  HP_RW    = CPU_WRb;   // ... wired to RW pin of SRAM through two gates
-                                    //     U515C (NOR with CAL Enable switch) -> U515D (INV) ...
+  assign #20  HP_RW    = CPU_WRb | ~CAL_EN; // U515C (NOR with ~CAL_EN) -> U515D (INV) gates writes
 
   // Combinational logic on the FRAM adapter board (74LVC1G58 chips).
   assign #10  N1       = HP_RW ^ HP_OD;       // ... XOR of HP_RW and HP_OD ...
@@ -86,6 +86,17 @@ module top_tb;
     end
   endtask
 
+  // Execute a 2-cycle Intel 8039 MOVX external data memory write to `addr`
+  // (with P23 = 0 to select the RAM via HP_CE1b).
+  task intel8039_memory_write;
+    input [7:0] addr;
+    input [7:0] data;
+    begin
+      u_cpu.movx_write(12'h800, addr, 4'b0000, data);
+      $display("[%0t ns] intel8039_memory_write(8'h%02h, 8'h%02h)", $realtime, addr, data);
+    end
+  endtask
+
   reg [7:0] read_data;
 
   // Intel 8039 (11 MHz) External Data Memory Read stimulus
@@ -98,6 +109,7 @@ module top_tb;
     u_fram.mem[13'h003C] = 8'hC3;
 
     HP_CE1b = 1'b1;
+    CAL_EN  = 1'b1;
 
     // Allow initial idle settling before first MOVX read
     repeat (11) @(posedge xtal);
@@ -109,6 +121,20 @@ module top_tb;
     intel8039_memory_read(8'h3C, read_data);
     if (read_data !== 8'hC3)
       $display("ERROR: Expected 8'hC3 at 0x003C, got 8'h%02h", read_data);
+
+    // 2. Verify write with CAL_EN = 1 and read back
+    CAL_EN = 1'b1;
+    intel8039_memory_write(8'hA5, 8'h7E);
+    intel8039_memory_read(8'hA5, read_data);
+    if (read_data !== 8'h7E)
+      $display("ERROR: Expected 8'h7E after write at 0x00A5, got 8'h%02h", read_data);
+
+    // 3. Verify write protection with CAL_EN = 0
+    CAL_EN = 1'b0;
+    intel8039_memory_write(8'hA5, 8'h00);
+    intel8039_memory_read(8'hA5, read_data);
+    if (read_data !== 8'h7E)
+      $display("ERROR: Write-protect failed at 0x00A5! Expected 8'h7E, got 8'h%02h", read_data);
 
     // Wait for FRAM pre-charge completion before finishing
     #200 $finish;
