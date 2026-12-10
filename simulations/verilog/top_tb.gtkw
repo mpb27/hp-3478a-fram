@@ -1,19 +1,48 @@
 [*]
 [*] GTKWave Analyzer v4.0.0-prealpha (e40ba79) (w)1999-2022 BSI
-[*] Thu Dec 10 05:02:12 2026
+[*] Thu Dec 10 05:46:31 2026
 [*]
-[dumpfile] "C:\Projects\?personal\hp-3478a-fram\simulations\verilog\top_tb.vcd"
-[savefile] "C:\Temp\main.gtkw"
-[timestart] 0
-[size] 1459 948
-[pos] 394 -72
-*-21.019609 3390000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[dumpfile] "C:\Projects\?personal\hp-3478a-fram\simulations\verilog\sim_results\top_tb.vcd"
+[savefile] "C:\Projects\?personal\hp-3478a-fram\simulations\verilog\top_tb.gtkw"
+[timestart] 7383000
+[size] 2560 1355
+[pos] -53 -50
+*-18.634029 9689000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[markername] AA
+[markername] BB
+[markername] CC
+[markername] DD
+[markername] EE
+[markername] FF
+[markername] GG
+[markername] HH
+[markername] II
+[markername] JJ
+[markername] KK
+[markername] LL
+[markername] MM
+[markername] NN
+[markername] OO
+[markername] PP
+[markername] QQ
+[markername] RR
+[markername] SS
+[markername] TT
+[markername] UU
+[markername] VV
+[markername] WW
+[markername] XX
+[markername] YY
+[markername] ZZ
+[treeopen] top_tb.
 [sst_width] 246
 [signals_width] 160
 [sst_expanded] 1
-[sst_vpaned_height] 271
+[sst_vpaned_height] 413
 @28
 top_tb.xtal
+@821
+top_tb.CPU_INSTR[175:0]
 @800200
 -8039 CPU
 @28
@@ -22,9 +51,7 @@ top_tb.CPU_ALE
 top_tb.CPU_BUS[7:0]
 @28
 top_tb.CPU_P23
-@29
 top_tb.CPU_PSENb
-@28
 top_tb.CPU_RDb
 top_tb.CPU_WRb
 @1000200

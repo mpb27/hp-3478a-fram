@@ -11,6 +11,7 @@ module top_tb;
   always #(HALF_XTAL_NS) xtal = ~xtal;
 
   // 8039 CPU signals
+  reg [8*22-1:0] CPU_INSTR;
   wire       CPU_P23;
   wire [7:0] CPU_P2;
   wire       CPU_ALE;
@@ -81,7 +82,9 @@ module top_tb;
     input  [7:0] addr;
     output [7:0] data;
     begin
+      $sformat(CPU_INSTR, "MOVX A(??), @R0(%02h)", addr);
       u_cpu.movx_read(12'h800, addr, 4'b0000, data);
+      CPU_INSTR = "IDLE";
       $display("[%0t ns] intel8039_memory_read(8'h%02h) -> 8'h%02h", $realtime, addr, data);
     end
   endtask
@@ -92,7 +95,9 @@ module top_tb;
     input [7:0] addr;
     input [7:0] data;
     begin
+      $sformat(CPU_INSTR, "MOVX @R0(%02h), A(%02h)", addr, data);
       u_cpu.movx_write(12'h800, addr, 4'b0000, data);
+      CPU_INSTR = "IDLE";
       $display("[%0t ns] intel8039_memory_write(8'h%02h, 8'h%02h)", $realtime, addr, data);
     end
   endtask
@@ -101,6 +106,7 @@ module top_tb;
 
   // Intel 8039 (11 MHz) External Data Memory Read stimulus
   initial begin
+    $timeformat(-9, 0, "", 0);
     $dumpfile("top_tb.vcd");
     $dumpvars(0, top_tb);
 
@@ -108,36 +114,51 @@ module top_tb;
     u_fram.mem[13'h00A5] = 8'h5A;
     u_fram.mem[13'h003C] = 8'hC3;
 
-    HP_CE1b = 1'b1;
-    CAL_EN  = 1'b1;
+    CPU_INSTR = "IDLE";
+    HP_CE1b   = 1'b1;
+    CAL_EN    = 1'b1;
 
     // Allow initial idle settling before first MOVX read
     repeat (11) @(posedge xtal);
 
+    // 1. Verify preloaded reads
+    $display("--- Stage 1: Verify preloaded reads ---");
     intel8039_memory_read(8'hA5, read_data);
     if (read_data !== 8'h5A)
       $display("ERROR: Expected 8'h5A at 0x00A5, got 8'h%02h", read_data);
+    else
+      $display("PASS: Read 8'h5A from 0x00A5");
 
     intel8039_memory_read(8'h3C, read_data);
     if (read_data !== 8'hC3)
       $display("ERROR: Expected 8'hC3 at 0x003C, got 8'h%02h", read_data);
+    else
+      $display("PASS: Read 8'hC3 from 0x003C");
 
     // 2. Verify write with CAL_EN = 1 and read back
+    $display("--- Stage 2: Verify write with CAL_EN = 1 ---");
     CAL_EN = 1'b1;
     intel8039_memory_write(8'hA5, 8'h7E);
     intel8039_memory_read(8'hA5, read_data);
     if (read_data !== 8'h7E)
       $display("ERROR: Expected 8'h7E after write at 0x00A5, got 8'h%02h", read_data);
+    else
+      $display("PASS: Wrote and read back 8'h7E at 0x00A5");
 
     // 3. Verify write protection with CAL_EN = 0
+    $display("--- Stage 3: Verify write protection with CAL_EN = 0 ---");
     CAL_EN = 1'b0;
     intel8039_memory_write(8'hA5, 8'h00);
     intel8039_memory_read(8'hA5, read_data);
     if (read_data !== 8'h7E)
       $display("ERROR: Write-protect failed at 0x00A5! Expected 8'h7E, got 8'h%02h", read_data);
+    else
+      $display("PASS: Write protected at 0x00A5 (value remained 8'h7E)");
 
     // Wait for FRAM pre-charge completion before finishing
-    #200 $finish;
+    #200;
+    $display("--- Simulation complete ---");
+    $finish;
   end
 
 endmodule
