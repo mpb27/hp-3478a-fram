@@ -39,7 +39,7 @@ toc::[]
 
 === Schematic (Rev1)
 
-image::README.assets/image-20260909163049997.png[]
+image::README.assets/image-20261209-230006.png[]
 
 === PCB (Rev1)
 
@@ -147,4 +147,3 @@ Actual components used in the first build that has been tested.
 
 ^[1]^ _Used on HP 3478A main board in place of an IC socket._ +
 ^[2]^ _Purchased on AliExpress._
-

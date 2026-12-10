@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "HP 3478A Calibration RAM\\nFRAM Replacement")
-		(date "2026.09.09")
+		(date "2026.12.09")
 		(rev "1")
 		(comment 1 "github.com/\\nmpb27/hp-3478a-fram")
 		(comment 2 "MB")
@@ -19,27 +19,29 @@
 			(on_board yes)
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "U1"
-				(at 13.97 6.4202 0)
+			(property "Reference" "U2"
+				(at 4.6833 12.7 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 				)
 			)
-			(property "Value" "74LVC1G58"
-				(at 13.97 3.8802 0)
+			(property "Value" "SN74LVC1G58DBV"
+				(at 4.6833 10.16 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 				)
 			)
-			(property "Footprint" ""
+			(property "Footprint" "custom_fp:SOT-23-6"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -61,7 +63,40 @@
 					)
 				)
 			)
-			(property "Description" "Configurable Multi-Function Single Gate, Low-Voltage CMOS"
+			(property "Description" "IC MF/CFG 1-CIR 3-IN SOT-23-6"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Alternate PN" "SN74LVC1G58DBV"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "MPN" "74LVC1G58W6-7"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "Diodes Inc"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -104,17 +139,6 @@
 					)
 					(fill
 						(type background)
-					)
-				)
-				(circle
-					(center 9.144 -2.54)
-					(radius 0.568)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
 					)
 				)
 			)
@@ -233,7 +257,7 @@
 				)
 				(polyline
 					(pts
-						(xy 9.652 -2.54) (xy 12.7 -2.54)
+						(xy 8.382 -2.54) (xy 12.7 -2.54)
 					)
 					(stroke
 						(width 0.1524)
@@ -243,7 +267,7 @@
 						(type none)
 					)
 				)
-				(text "XNOR"
+				(text "XOR"
 					(at 5.08 -2.54 0)
 					(effects
 						(font
@@ -3848,13 +3872,14 @@
 		)
 		(uuid "442bc8c8-4131-4f91-bae4-a1e5b7f71e34")
 	)
-	(text "FRAM_CE# <= HP_CE1# OR NOT(HP_CE2 AND NOT(HP_OD XOR HP_RW))"
+	(text "FRAM_CE# <= HP_CE1# OR NOT(HP_CE2) OR NOT(HP_OD XOR HP_RW)\n           <= HP_CE1# OR NOT(HP_CE2 AND (HP_OD XOR HP_RW))     (as implemented)"
 		(exclude_from_sim no)
-		(at 81.28 127 0)
+		(at 36.83 127 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
+			(justify left)
 		)
 		(uuid "7bf5a52a-c26b-4e21-b8fd-0a2ba20b32d3")
 	)
@@ -4746,16 +4771,6 @@
 	)
 	(wire
 		(pts
-			(xy 180.34 152.4) (xy 180.34 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5dac19c6-6857-41c6-a791-edf0fde78a2c")
-	)
-	(wire
-		(pts
 			(xy 114.3 50.8) (xy 139.7 50.8)
 		)
 		(stroke
@@ -5176,16 +5191,6 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 101.6) (xy 223.52 152.4)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "af4d6951-8b8d-4a93-a21e-23c83d02ca2f")
-	)
-	(wire
-		(pts
 			(xy 88.9 63.5) (xy 96.52 63.5)
 		)
 		(stroke
@@ -5296,6 +5301,16 @@
 	)
 	(wire
 		(pts
+			(xy 180.34 101.6) (xy 180.34 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bb949e0a-acec-432c-985e-cf43172bb2b7")
+	)
+	(wire
+		(pts
 			(xy 160.02 167.64) (xy 162.56 167.64)
 		)
 		(stroke
@@ -5353,6 +5368,16 @@
 			(type default)
 		)
 		(uuid "c6aac81b-7d09-461c-a883-7df78f565a72")
+	)
+	(wire
+		(pts
+			(xy 223.52 101.6) (xy 223.52 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c6d17453-bf79-4efb-a220-65ebaa02866f")
 	)
 	(wire
 		(pts
@@ -5815,7 +5840,7 @@
 		(uuid "3657a703-52a1-4f1d-9e33-b20ba471258c")
 	)
 	(label "FRAM_WE#"
-		(at 180.34 149.86 90)
+		(at 180.34 151.13 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5965,7 +5990,7 @@
 		(uuid "9ddf0723-60a0-431b-8256-72a8975c11dc")
 	)
 	(label "FRAM_CE#"
-		(at 137.16 149.86 90)
+		(at 137.16 151.13 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5985,7 +6010,7 @@
 		(uuid "ad8de6a4-93a3-4aaa-8763-1514006cdaf4")
 	)
 	(label "FRAM_OE#"
-		(at 223.52 149.86 90)
+		(at 223.52 151.13 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6145,7 +6170,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "33k"
 			(at 181.61 49.53 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6490,7 +6515,7 @@
 				)
 			)
 		)
-		(property "Value" "M20-8771146"
+		(property "Value" "PZ254VS-11-11P-B01"
 			(at 271.7419 27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6629,7 +6654,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "33k"
 			(at 181.61 54.61 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6930,7 +6955,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1u"
+		(property "Value" "0.47u"
 			(at 92.71 106.6799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7123,7 +7148,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1u"
+		(property "Value" "0.47u"
 			(at 105.41 106.6799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7238,7 +7263,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LVC1G58W6"
+		(property "Value" "SN74LVC1G58DBV"
 			(at 205.74 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7355,7 +7380,7 @@
 		(fields_autoplaced yes)
 		(uuid "2a8d03f3-32fe-450b-ab99-cf8b7db33df6")
 		(property "Reference" "R2"
-			(at 101.6 53.3399 0)
+			(at 101.6 52.0699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7365,8 +7390,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k"
-			(at 101.6 55.8799 0)
+		(property "Value" "33k"
+			(at 101.6 54.6099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7442,6 +7467,17 @@
 				)
 			)
 		)
+		(property "Case / Package" "0603"
+			(at 101.6 57.1499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "1"
 			(uuid "bbb79eb8-1fc1-4049-b21e-55a478664e30")
 		)
@@ -7480,7 +7516,7 @@
 				)
 			)
 		)
-		(property "Value" "M20-8771146"
+		(property "Value" "PZ254VS-11-11P-B01"
 			(at 35.5981 27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7685,9 +7721,10 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
+		(fields_autoplaced yes)
 		(uuid "43c4f46e-6b77-40e2-9590-54ff1cef03bc")
 		(property "Reference" "R1"
-			(at 93.98 53.3399 0)
+			(at 93.98 52.0699 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7697,8 +7734,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "10k"
-			(at 93.98 55.88 0)
+		(property "Value" "33k"
+			(at 93.98 54.6099 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7772,6 +7809,17 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Case / Package" "0603"
+			(at 93.98 57.1499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 		(pin "1"
@@ -7890,7 +7938,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LVC1G58W6"
+		(property "Value" "SN74LVC1G58DBV"
 			(at 47.8633 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8093,7 +8141,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "33k"
 			(at 181.61 59.69 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8271,7 +8319,6 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "707afabc-a71b-45f2-a7bd-534ced740787")
 		(property "Reference" "SW1"
 			(at 81.28 53.34 0)
@@ -8283,8 +8330,8 @@
 				)
 			)
 		)
-		(property "Value" "CHS-02TB"
-			(at 81.28 55.88 0)
+		(property "Value" "DSHP-02-TS-GER"
+			(at 76.2 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8400,18 +8447,16 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "74LVC1G58W6"
-			(at 119.38 139.7 0)
+		(property "Value" "SN74LVC1G58DBV"
+			(at 127 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" "custom_fp:SOT-23-6"
@@ -8839,7 +8884,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "33k"
 			(at 181.61 44.45 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9109,7 +9154,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LVC1G58W6"
+		(property "Value" "SN74LVC1G58DBV"
 			(at 86.36 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9313,7 +9358,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "74LVC1G58W6"
+		(property "Value" "SN74LVC1G58DBV"
 			(at 162.56 139.7 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9830,7 +9875,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "APX803L20-41SA"
+		(property "Value" "APX803L20-42SA"
 			(at 267.97 153.6699 0)
 			(show_name no)
 			(do_not_autoplace no)
