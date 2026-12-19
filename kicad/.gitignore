@@ -37,11 +37,10 @@ fp-info-cache
 **/*-backups/*.zip
 
 # Local git-based history (KiCad 9.0+)
-.history
+**/.history
 
 # Local project settings
 *.kicad_prl
 
 # Generated files
-/generated
-
+**/generated
