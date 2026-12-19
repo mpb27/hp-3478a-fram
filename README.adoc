@@ -5,7 +5,7 @@ mpb27
 
 Yet another HP 3478A calibration RAM replacement using FRAM.
 
-*Status:* Tested on HP 3478A - works.  Have not checked waveforms, yet.
+*Status:* Tested on HP 3478A - works.  If the battery is removed, the battery positive should be shorted to ground to prevent U550 from triggering (see tests).
 
 Used 33kΩ resistors and 0.47μF capacitors on the build because they were
 on hand.  For exact part numbers see <<Build Rev 1>> but other values will
@@ -147,3 +147,76 @@ Actual components used in the first build that has been tested.
 
 ^[1]^ _Used on HP 3478A main board in place of an IC socket._ +
 ^[2]^ _Purchased on AliExpress._
+
+
+=== Testing of Rev 1
+
+==== Turn-On
+
+Captured scope shots of both turn-on and turn-off.  Turn-on looks good - the voltage monitor on the FRAM board delays start-up by 200ms.  Once released, the 200kOhm resistor internal to the 8039 CPU pulls up the 1uF capacitor and transitions over about 150ms.  The 8039 has a Schmitt trigger input on the RESET# line so the long transition is not a problem.
+
+Both _5V_UNREGULATED_ and _5V_ turn-on relatively quickly.
+
+Occassionally, _U550_ retriggered due to noise when Vbat was left floating, but never long enough to discharge the 1uF capacitor on the reset line below the threshold.  The meter did not reset.  Without the battery - _U550_ no longer has a voltage reference to compare to.  Its negative input floats up to 5V due to reverse leakage current through _CR764_.
+
+==== Turn-Off
+
+Once you cut power to the 3478A - the large capacitor (1000uF or 3000uF) on the _5V_UNREGULATED_ line (typically 12-13V with ripple) is no longer being supplied by the transformer and recifiers, and so the line starts discharging at ~1V/20ms.  This discharge is the capacitor supplying the 5V regulator, once the _5V_UNREGULATED_ line reaches ~6.5V the regulator no longer has enough headroom to generate 5V and the _5V_ line starts tracking the _5V_UNREGULATED_ line minus ~1.5V (the regulator dropout voltage).
+
+With the battery, the _U550C_ comparator circuit is used to assert the RESET# line when the _5V_UNREGULATED_ voltage is below 7V.
+
+Without the battery, this line floats -- which is not great.
+
+Shorting +Vbat to ground helps by disabling _U550_, but it also means that RESET# is now only asserted by the voltage monitor on the FRAM board, which doesn't trigger until 5V is below ~4V.
+
+We need to either use a voltage monitor with a higher threshold (~4.5V), or supply U550 with a proper reference voltage in place of the battery.
+
+==== Scope Captures
+
+[cols="a,a,a", frame=none, grid=none]
+|===
+| image::testing/turn-on-and-off/01 - Turn-On Sequence.PNG[]
+| image::testing/turn-on-and-off/02 - Turn-Off Sequence - Vbat Floating.PNG[]
+| image::testing/turn-on-and-off/03 - Turn-Off Sequence - Vbat Pulled Low 10Meg.PNG[]
+|===
+
+
+[cols="a,a,a", frame=none, grid=none]
+|===
+| image::testing/turn-on-and-off/04 - Turn-On Sequence - Vbat Floating.PNG[]
+| image::testing/turn-on-and-off/06 - Turn-On Sequence - Vbat Shorted To Ground 0R.PNG[]
+| image::testing/turn-on-and-off/07 - Turn-Off Sequence - Vbat Shorted To Ground 0R.PNG[]
+|===
+
+
+## U550 Vref Addon Board
+
+
+### Schematic
+
+image::README.assets/image-2026-12-18_205417.png[]
+
+### PCB
+
+[cols="a,a", frame=none, grid=none]
+|===
+| image::kicad/u550_voltage_reference/release/rev1/U550 Voltage Reference - Top Image - Rev1.png[]
+| image::kicad/u550_voltage_reference/release/rev1/U550 Voltage Reference - Bottom Image - Rev1.png[]
+|===
+
+### BOM
+
+[%header,format=dsv]
+[%autowidth]
+|===
+#  :Reference   :Manufacturer  :MPN                :Description
+1  :C1          :              :                   :*DNP* - CAP CER 0805
+2  :C2          :YAGEO         :CC0805KRX7R9BB103  :CAP CER 10NF X7R 0805
+3  :J1,J2       :XFCN          :PZ254V-21-01-L15   :CONN HEADER TH 1POS 2.54MM
+4  :R1          :YAGEO         :RC0805FR-0739KL    :RES 39K OHM 1% 1/8W 0805
+5  :R2          :YAGEO         :RC0805FR-0722KL    :RES 22K OHM 1% 1/8W 0805
+6  :R3,R4       :YAGEO         :RC0805FR-073K3L    :RES 3.3K OHM 1% 1/8W 0805
+7  :U1          :DIODES        :AZ431LANTR         :IC VREF SHUNT ADJ 1.24V 0.5% SOT-23
+7-ALT :U1       :ONSEMI        :TLV431ASN1T1G      :IC VREF SHUNT ADJ 1.24V 1% SOT-23
+7-ALT :U1       :JSCJ          :CJ432E-N3A-ARG     :IC VREF SHUNT ADJ 1.25V 0.5% SOT-23
+|===
