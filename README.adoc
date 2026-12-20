@@ -5,7 +5,8 @@ mpb27
 
 Yet another HP 3478A calibration RAM replacement using FRAM.
 
-*Status:* Tested on HP 3478A - works.  If the battery is removed, the battery positive should be shorted to ground to prevent U550 from triggering (see tests).
+[.lead]
+*Status:* The FRAM board has been tested on an HP 3478A and works. If the battery is removed, the battery positive terminal should be shorted to ground to prevent U550 from triggering (see <<Testing>>).
 
 Used 33kΩ resistors and 0.47μF capacitors on the build because they were
 on hand.  For exact part numbers see <<Build Rev 1>> but other values will
@@ -15,7 +16,7 @@ toc::[]
 
 == Main changes
 
-* One resistor value (10kΩ) and one capacitor value (0.1μF) - both 0603.
+* One resistor value (10kΩ-47kΩ) and one capacitor value (0.1μF-0.47μF) - both 0603.
 * One gate IC - *74LVC1G58* for all logic - SOT-23-6.
 * Smaller size (0.70" x 1.15").
 * Voltage supervisor changed to *xxx**803*** variants with ~4V cutoff.
@@ -31,9 +32,9 @@ toc::[]
 * China: JLCPCB https://jlcpcb.com/quote[Upload Gerbers from release folder]
 
 == Future Work
-* Verify the PCB works as expected.
-* Increase resistor values to 47kΩ -- the 10kΩ resistors are overkill.
-* Add OSHW license and attribution.
+* [x] Verify the PCB works as expected.
+* [x] Increase resistor values to 33kΩ -- the 10kΩ resistors are overkill.
+* [x] Add OSHW license and attribution.
 
 == Design
 
@@ -124,8 +125,19 @@ image::README.assets/image-20261209-230006.png[]
 
 
 
-== Build Rev 1
+== Built Rev1
 
+=== Pictures
+
+[cols="a,a", rows="a,a", frame=none, grid=none]
+|===
+| image::testing/install/2026-12-06-16-40-26-030.jpg[title="Soldered socket / pin header."]
+| image::testing/install/2026-12-06-16-41-37-173.jpg[title="Installed FRAM board."]
+| image::testing/install/2026-12-17-16-22-27-031.jpg[title="Probing 5V_UNREGULATED, 5V, and RESET#."]
+| image::testing/install/2026-12-17-16-22-36-068.jpg[title="Probing part II."]
+|===
+
+=== BOM
 Actual components used in the first build that has been tested.
 
 :fn-pro: footnote:[Requires a Pro subscription.]
@@ -149,62 +161,68 @@ Actual components used in the first build that has been tested.
 ^[2]^ _Purchased on AliExpress._
 
 
-=== Testing of Rev 1
+=== Testing
 
 ==== Turn-On
 
-Captured scope shots of both turn-on and turn-off.  Turn-on looks good - the voltage monitor on the FRAM board delays start-up by 200ms.  Once released, the 200kOhm resistor internal to the 8039 CPU pulls up the 1uF capacitor and transitions over about 150ms.  The 8039 has a Schmitt trigger input on the RESET# line so the long transition is not a problem.
+Captured scope shots of both turn-on and turn-off. Turn-on looks good - the voltage monitor on the FRAM board delays start-up by 200 ms. Once released, the 200 kΩ resistor internal to the 8039 CPU pulls up the 1 µF capacitor and the line transitions over about 150 ms. The 8039 has a Schmitt trigger input on the RESET# line, so the long transition is not a problem.
 
 Both _5V_UNREGULATED_ and _5V_ turn-on relatively quickly.
 
-Occassionally, _U550_ retriggered due to noise when Vbat was left floating, but never long enough to discharge the 1uF capacitor on the reset line below the threshold.  The meter did not reset.  Without the battery - _U550_ no longer has a voltage reference to compare to.  Its negative input floats up to 5V due to reverse leakage current through _CR764_.
+Occasionally, _U550_ retriggered due to noise when Vbat was left floating, but never long enough to discharge the 1 µF capacitor on the RESET# line below the threshold. The meter did not reset. Without the battery, _U550_ no longer has a voltage reference to compare to. Its negative input floats up to 5 V due to reverse leakage current through _CR764_.
 
 ==== Turn-Off
 
-Once you cut power to the 3478A - the large capacitor (1000uF or 3000uF) on the _5V_UNREGULATED_ line (typically 12-13V with ripple) is no longer being supplied by the transformer and recifiers, and so the line starts discharging at ~1V/20ms.  This discharge is the capacitor supplying the 5V regulator, once the _5V_UNREGULATED_ line reaches ~6.5V the regulator no longer has enough headroom to generate 5V and the _5V_ line starts tracking the _5V_UNREGULATED_ line minus ~1.5V (the regulator dropout voltage).
+Once you cut power to the 3478A, the large capacitor (1000 µF or 3000 µF) on the _5V_UNREGULATED_ line (typically 12-13 V with ripple) is no longer being supplied by the transformer and rectifiers, so the line starts discharging at approximately 1 V per 20 ms. This discharge is the capacitor supplying the 5 V regulator. Once the _5V_UNREGULATED_ line reaches approximately 6.5 V, the regulator no longer has enough headroom to generate 5 V, and the _5V_ rail starts tracking the _5V_UNREGULATED_ line minus approximately 1.5 V (the regulator dropout voltage).
 
-With the battery, the _U550C_ comparator circuit is used to assert the RESET# line when the _5V_UNREGULATED_ voltage is below 7V.
+With the battery, the _U550C_ comparator circuit is used to assert the RESET# line when the _5V_UNREGULATED_ voltage is below 7 V.
 
 Without the battery, this line floats -- which is not great.
 
-Shorting +Vbat to ground helps by disabling _U550_, but it also means that RESET# is now only asserted by the voltage monitor on the FRAM board, which doesn't trigger until 5V is below ~4V.
+Shorting +Vbat to ground helps by disabling _U550_, but it also means that RESET# is now only asserted by the voltage monitor on the FRAM board, which does not trigger until the _5V_ rail is below approximately 4 V.
 
-We need to either use a voltage monitor with a higher threshold (~4.5V), or supply U550 with a proper reference voltage in place of the battery.
+The remaining options are to use a voltage monitor with a higher threshold (approximately 4.5 V), or to supply U550 with a proper reference voltage in place of the battery.
+
+[NOTE]
+====
+On _3478A Revision C_ boards or higher, increasing the threshold voltage of the monitor might not be sufficient, because the 5 V on the SRAM chip is a diode OR'd version of the _5V_ line and the _Vbattery_ input.
+====
 
 ==== Scope Captures
 
 [cols="a,a,a", frame=none, grid=none]
 |===
-| image::testing/turn-on-and-off/01 - Turn-On Sequence.PNG[]
-| image::testing/turn-on-and-off/02 - Turn-Off Sequence - Vbat Floating.PNG[]
-| image::testing/turn-on-and-off/03 - Turn-Off Sequence - Vbat Pulled Low 10Meg.PNG[]
+| image::testing/turn-on-and-off/01 - Turn-On Sequence.PNG[title="Turn-on sequence"]
+| image::testing/turn-on-and-off/02 - Turn-Off Sequence - Vbat Floating.PNG[title="Turn-off sequence with Vbat floating"]
+| image::testing/turn-on-and-off/03 - Turn-Off Sequence - Vbat Pulled Low 10Meg.PNG[title="Turn-off sequence with Vbat pulled low through 10 megohms"]
 |===
 
 
 [cols="a,a,a", frame=none, grid=none]
 |===
-| image::testing/turn-on-and-off/04 - Turn-On Sequence - Vbat Floating.PNG[]
-| image::testing/turn-on-and-off/06 - Turn-On Sequence - Vbat Shorted To Ground 0R.PNG[]
-| image::testing/turn-on-and-off/07 - Turn-Off Sequence - Vbat Shorted To Ground 0R.PNG[]
+| image::testing/turn-on-and-off/04 - Turn-On Sequence - Vbat Floating.PNG[title="Turn-on sequence with Vbat floating"]
+| image::testing/turn-on-and-off/06 - Turn-On Sequence - Vbat Shorted To Ground 0R.PNG[title="Turn-on sequence with Vbat shorted to ground"]
+| image::testing/turn-on-and-off/07 - Turn-Off Sequence - Vbat Shorted To Ground 0R.PNG[title="Turn-off sequence with Vbat shorted to ground"]
 |===
 
 
-## U550 Vref Addon Board
+== U550 Voltage-Reference Addon Board
 
+*Status: Experimental and untested.* This addon has not been tested in an HP 3478A. The circuit is intended to replace the missing battery reference for U550.
 
-### Schematic
+=== Schematic
 
 image::README.assets/image-2026-12-18_205417.png[]
 
-### PCB
+=== PCB
 
 [cols="a,a", frame=none, grid=none]
 |===
-| image::kicad/u550_voltage_reference/release/rev1/U550 Voltage Reference - Top Image - Rev1.png[]
-| image::kicad/u550_voltage_reference/release/rev1/U550 Voltage Reference - Bottom Image - Rev1.png[]
+| image::release/vref-rev1/U550 Voltage Reference - Top Image - Rev1.png[]
+| image::release/vref-rev1/U550 Voltage Reference - Bottom Image - Rev1.png[]
 |===
 
-### BOM
+=== BOM
 
 [%header,format=dsv]
 [%autowidth]
