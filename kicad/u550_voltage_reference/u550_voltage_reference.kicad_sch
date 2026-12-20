@@ -7,7 +7,7 @@
 	(title_block
 		(title "U550 Voltage Reference\\nFor Reset Comparator\\nNeeded Without Battery")
 		(date "2026.12.15")
-		(rev "A")
+		(rev "2")
 		(comment 1 "github.com/mpb27\\n/hp-3478a-fram")
 		(comment 2 "MPB   2026.12.15")
 	)
